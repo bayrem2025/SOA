@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Clinic Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #1e293b;
+            padding: 16px 32px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            color: #38bdf8;
+        }
+
+        header span {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            padding: 16px 32px 0;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-bottom: none;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: #0f172a;
+            color: #38bdf8;
+            border-color: #38bdf8;
+        }
+
+        .tab:hover:not(.active) {
+            color: #e2e8f0;
+        }
+
+        .page {
+            display: none;
+            padding: 24px 32px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            margin-top: 10px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 8px 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #38bdf8;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        button {
+            margin-top: 14px;
+            padding: 9px 18px;
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #38bdf8;
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        button.danger:hover {
+            background: #f87171;
+        }
+
+        button.secondary {
+            background: #334155;
+        }
+
+        button.secondary:hover {
+            background: #475569;
+        }
+
+        .response {
+            margin-top: 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .response.success {
+            border-color: #22c55e;
+            color: #86efac;
+        }
+
+        .response.error {
+            border-color: #ef4444;
+            color: #fca5a5;
+        }
+
+        .list-container {
+            grid-column: 1 / -1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 8px 12px;
+            color: #64748b;
+            font-weight: 600;
+            border-bottom: 1px solid #334155;
+        }
+
+        td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+
+        tr:hover td {
+            background: #1e293b;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .badge.scheduled {
+            background: #0c4a6e;
+            color: #38bdf8;
+        }
+
+        .badge.cancelled {
+            background: #450a0a;
+            color: #f87171;
+        }
+
+        .badge.completed {
+            background: #052e16;
+            color: #4ade80;
+        }
+
+        .badge.created {
+            background: #052e16;
+            color: #4ade80;
+        }
+
+        .badge.read {
+            background: #1e293b;
+            color: #64748b;
+        }
+
+        .action-btn {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            margin-top: 0;
+            margin-right: 4px;
+        }
+
+        .graphql-area {
+            grid-column: 1 / -1;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 16px;
+            padding: 10px 32px;
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            font-size: 0.78rem;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+            background: #64748b;
+        }
+
+        .status-dot.up {
+            background: #22c55e;
+        }
+
+        .status-dot.down {
+            background: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>🏥 Clinic Dashboard</h1>
+            <span>API Gateway → localhost:3000</span>
+        </div>
+    </header>
+
+    <div class="status-bar">
+        <span><span class="status-dot" id="dot-gw"></span>API Gateway :3000</span>
+        <span><span class="status-dot" id="dot-patient"></span>Patient Service :50051</span>
+        <span><span class="status-dot" id="dot-appt"></span>Appointment Service :50052</span>
+        <span><span class="status-dot" id="dot-notif"></span>Notification Service :50053</span>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('patients')">👤 Patients</div>
+        <div class="tab" onclick="showTab('appointments')">📅 Appointments</div>
+        <div class="tab" onclick="showTab('notifications')">🔔 Notifications</div>
+        <div class="tab" onclick="showTab('graphql')">⚡ GraphQL</div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="page active" id="page-patients">
+        <div class="grid">
+            <div class="card">
+                <h3>Create Patient</h3>
+                <label>First Name</label><input id="p-fname" placeholder="Jean" />
+                <label>Last Name</label><input id="p-lname" placeholder="Dupont" />
+                <label>Email</label><input id="p-email" placeholder="jean@example.com" />
+                <label>Phone</label><input id="p-phone" placeholder="0612345678" />
+                <label>Date of Birth</label><input id="p-dob" placeholder="1985-03-15" />
+                <button onclick="createPatient()">Create</button>
+                <div class="response" id="res-create-patient">—</div>
+            </div>
+
+            <div class="card">
+                <h3>Get / Update / Delete Patient</h3>
+                <label>Patient ID</label><input id="p-id" placeholder="uuid" />
+                <button class="secondary" onclick="getPatient()">Get</button>
+                <hr style="border-color:#334155;margin-top:14px" />
+                <label>First Name</label><input id="p-upd-fname" placeholder="(optional)" />
+                <label>Last Name</label><input id="p-upd-lname" placeholder="(optional)" />
+                <label>Phone</label><input id="p-upd-phone" placeholder="(optional)" />
+                <button onclick="updatePatient()">Update</button>
+                <button class="danger" onclick="deletePatient()">Delete</button>
+                <div class="response" id="res-get-patient">—</div>
+            </div>
+
+            <div class="card list-container">
+                <h3>All Patients <button class="secondary action-btn" onclick="listPatients()"
+                        style="margin-top:0">Refresh</button></h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patients-table">
+                        <tr>
+                            <td colspan="6" style="color:#475569">Click Refresh to load</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="page" id="page-appointments">
+        <div class="grid">
+            <div class="card">
+                <h3>Create Appointment</h3>
+                <label>Patient ID</label><input id="a-pid" placeholder="uuid" />
+                <label>Doctor Name</label><input id="a-doctor" placeholder="Dr. Martin" />
+                <label>Date</label><input id="a-date" placeholder="2026-06-10T09:00:00" />
+                <label>Reason</label><input id="a-reason" placeholder="Consultation" />
+                <button onclick="createAppointment()">Create</button>
+                <div class="response" id="res-create-appt">—</div>
+            </div>
+
+            <div class="card">
+                <h3>Get / Cancel Appointment</h3>
+                <label>Appointment ID</label><input id="a-id" placeholder="uuid" />
+                <button class="secondary" onclick="getAppointment()">Get</button>
+                <button class="danger" onclick="cancelAppointment()">Cancel</button>
+                <hr style="border-color:#334155;margin-top:14px" />
+                <label>Patient ID (list by patient)</label><input id="a-pid-list" placeholder="uuid" />
+                <button class="secondary" onclick="listByPatient()">List by Patient</button>
+                <div class="response" id="res-get-appt">—</div>
+            </div>
+
+            <div class="card list-container">
+                <h3>All Appointments
+                    <select id="a-status-filter"
+                        style="width:auto;display:inline-block;margin-left:8px;padding:4px 8px">
+                        <option value="">All</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="cancelled">Cancelled</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <button class="secondary action-btn" onclick="listAppointments()"
+                        style="margin-top:0">Refresh</button>
+                </h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient ID</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-table">
+                        <tr>
+                            <td colspan="7" style="color:#475569">Click Refresh to load</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="page" id="page-notifications">
+        <div class="grid">
+            <div class="card">
+                <h3>Get Notifications by Patient</h3>
+                <label>Patient ID</label><input id="n-pid" placeholder="uuid" />
+                <button onclick="getNotifications()">Load</button>
+                <div class="response" id="res-notif">—</div>
+            </div>
+
+            <div class="card">
+                <h3>Mark Notification as Read</h3>
+                <label>Notification ID</label><input id="n-id" placeholder="uuid" />
+                <button onclick="markAsRead()">Mark as Read</button>
+                <div class="response" id="res-mark-read">—</div>
+            </div>
+
+            <div class="card list-container">
+                <h3>Notifications List</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Message</th>
+                            <th>Appointment ID</th>
+                            <th>Read</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notifications-table">
+                        <tr>
+                            <td colspan="7" style="color:#475569">Load notifications above</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRAPHQL -->
+    <div class="page" id="page-graphql">
+        <div class="grid">
+            <div class="card graphql-area">
+                <h3>GraphQL Query / Mutation</h3>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
+                    <div>
+                        <label>Query</label>
+                        <textarea id="gql-query" rows="12">query {
+  patients(limit: 10) {
+    id
+    firstName
+    lastName
+    email
+    appointments {
+      doctorName
+      appointmentDate
+      status
+    }
+    notifications {
+      message
+      read
+    }
+  }
+}</textarea>
+                        <button onclick="runGraphQL()">▶ Run</button>
+                    </div>
+                    <div>
+                        <label>Response</label>
+                        <div class="response" id="res-graphql" style="max-height:320px">—</div>
+                        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+                            <button class="secondary action-btn" style="margin-top:0"
+                                onclick="setQuery('getPatient')">Get Patient</button>
+                            <button class="secondary action-btn" style="margin-top:0"
+                                onclick="setQuery('appointments')">Appointments</button>
+                            <button class="secondary action-btn" style="margin-top:0"
+                                onclick="setQuery('createPatient')">Create Patient</button>
+                            <button class="secondary action-btn" style="margin-top:0"
+                                onclick="setQuery('cancelAppt')">Cancel Appt</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:3000';
+
+        // ── Tab navigation ──────────────────────────────────────────────
+        function showTab(name) {
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.toggle('active', ['patients', 'appointments', 'notifications', 'graphql'][i] === name);
+            });
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+        }
+
+        // ── Status check ────────────────────────────────────────────────
+        async function checkStatus() {
+            try {
+                const r = await fetch(`${API}/api/patients?limit=1`);
+                const up = r.ok || r.status < 500;
+                ['gw', 'patient', 'appt', 'notif'].forEach(id => {
+                    document.getElementById('dot-' + id).className = 'status-dot ' + (up ? 'up' : 'down');
+                });
+            } catch {
+                ['gw', 'patient', 'appt', 'notif'].forEach(id => {
+                    document.getElementById('dot-' + id).className = 'status-dot down';
+                });
+            }
+        }
+        checkStatus();
+        setInterval(checkStatus, 5000);
+
+        // ── Helpers ─────────────────────────────────────────────────────
+        function show(id, data, isError = false) {
+            const el = document.getElementById(id);
+            el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+            el.className = 'response ' + (isError ? 'error' : 'success');
+        }
+
+        async function api(method, path, body) {
+            const opts = { method, headers: { 'Content-Type': 'application/json' } };
+            if (body) opts.body = JSON.stringify(body);
+            const r = await fetch(API + path, opts);
+            const json = await r.json();
+            if (!r.ok) throw json;
+            return json;
+        }
+
+        // ── Patients ────────────────────────────────────────────────────
+        async function createPatient() {
+            try {
+                const data = await api('POST', '/api/patients', {
+                    first_name: document.getElementById('p-fname').value,
+                    last_name: document.getElementById('p-lname').value,
+                    email: document.getElementById('p-email').value,
+                    phone: document.getElementById('p-phone').value,
+                    date_of_birth: document.getElementById('p-dob').value
+                });
+                show('res-create-patient', data);
+                document.getElementById('p-id').value = data.id;
+                listPatients();
+            } catch (e) { show('res-create-patient', e, true); }
+        }
+
+        async function getPatient() {
+            try {
+                const id = document.getElementById('p-id').value.trim();
+                const data = await api('GET', `/api/patients/${id}`);
+                show('res-get-patient', data);
+            } catch (e) { show('res-get-patient', e, true); }
+        }
+
+        async function updatePatient() {
+            try {
+                const id = document.getElementById('p-id').value.trim();
+                const data = await api('PUT', `/api/patients/${id}`, {
+                    first_name: document.getElementById('p-upd-fname').value || undefined,
+                    last_name: document.getElementById('p-upd-lname').value || undefined,
+                    phone: document.getElementById('p-upd-phone').value || undefined
+                });
+                show('res-get-patient', data);
+                listPatients();
+            } catch (e) { show('res-get-patient', e, true); }
+        }
+
+        async function deletePatient() {
+            try {
+                const id = document.getElementById('p-id').value.trim();
+                const data = await api('DELETE', `/api/patients/${id}`);
+                show('res-get-patient', data);
+                listPatients();
+            } catch (e) { show('res-get-patient', e, true); }
+        }
+
+        async function listPatients() {
+            try {
+                const data = await api('GET', '/api/patients?limit=50');
+                const tbody = document.getElementById('patients-table');
+                if (!data.patients || data.patients.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="color:#475569">No patients found</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.patients.map(p => `
+      <tr>
+        <td style="font-family:monospace;font-size:0.72rem">${p.id.slice(0, 8)}…</td>
+        <td>${p.first_name} ${p.last_name}</td>
+        <td>${p.email}</td>
+        <td>${p.phone || '—'}</td>
+        <td>${p.created_at ? p.created_at.slice(0, 10) : '—'}</td>
+        <td>
+          <button class="secondary action-btn" onclick="fillPatientId('${p.id}')">Select</button>
+          <button class="secondary action-btn" onclick="fillApptPatient('${p.id}')">→ Appt</button>
+          <button class="secondary action-btn" onclick="fillNotifPatient('${p.id}')">→ Notif</button>
+        </td>
+      </tr>`).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        function fillPatientId(id) {
+            document.getElementById('p-id').value = id;
+            showTab('patients');
+        }
+        function fillApptPatient(id) {
+            document.getElementById('a-pid').value = id;
+            document.getElementById('a-pid-list').value = id;
+            showTab('appointments');
+        }
+        function fillNotifPatient(id) {
+            document.getElementById('n-pid').value = id;
+            showTab('notifications');
+        }
+
+        // ── Appointments ─────────────────────────────────────────────────
+        async function createAppointment() {
+            try {
+                const data = await api('POST', '/api/appointments', {
+                    patient_id: document.getElementById('a-pid').value.trim(),
+                    doctor_name: document.getElementById('a-doctor').value,
+                    appointment_date: document.getElementById('a-date').value,
+                    reason: document.getElementById('a-reason').value
+                });
+                show('res-create-appt', data);
+                document.getElementById('a-id').value = data.id;
+                listAppointments();
+            } catch (e) { show('res-create-appt', e, true); }
+        }
+
+        async function getAppointment() {
+            try {
+                const id = document.getElementById('a-id').value.trim();
+                const data = await api('GET', `/api/appointments/${id}`);
+                show('res-get-appt', data);
+            } catch (e) { show('res-get-appt', e, true); }
+        }
+
+        async function cancelAppointment() {
+            try {
+                const id = document.getElementById('a-id').value.trim();
+                const data = await api('PUT', `/api/appointments/${id}/cancel`);
+                show('res-get-appt', data);
+                listAppointments();
+            } catch (e) { show('res-get-appt', e, true); }
+        }
+
+        async function listByPatient() {
+            try {
+                const id = document.getElementById('a-pid-list').value.trim();
+                const data = await api('GET', `/api/patients/${id}/appointments`);
+                renderAppointments(data.appointments || []);
+            } catch (e) { show('res-get-appt', e, true); }
+        }
+
+        async function listAppointments() {
+            try {
+                const status = document.getElementById('a-status-filter').value;
+                const data = await api('GET', `/api/appointments${status ? '?status=' + status : ''}`);
+                renderAppointments(data.appointments || []);
+            } catch (e) { console.error(e); }
+        }
+
+        function renderAppointments(list) {
+            const tbody = document.getElementById('appointments-table');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="color:#475569">No appointments found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(a => `
+    <tr>
+      <td style="font-family:monospace;font-size:0.72rem">${a.id.slice(0, 8)}…</td>
+      <td style="font-family:monospace;font-size:0.72rem">${a.patient_id.slice(0, 8)}…</td>
+      <td>${a.doctor_name}</td>
+      <td>${a.appointment_date}</td>
+      <td>${a.reason || '—'}</td>
+      <td><span class="badge ${a.status}">${a.status}</span></td>
+      <td>
+        <button class="secondary action-btn" onclick="document.getElementById('a-id').value='${a.id}'">Select</button>
+        ${a.status === 'scheduled' ? `<button class="danger action-btn" onclick="quickCancel('${a.id}')">Cancel</button>` : ''}
+      </td>
+    </tr>`).join('');
+        }
+
+        async function quickCancel(id) {
+            try {
+                await api('PUT', `/api/appointments/${id}/cancel`);
+                listAppointments();
+            } catch (e) { console.error(e); }
+        }
+
+        // ── Notifications ────────────────────────────────────────────────
+        async function getNotifications() {
+            try {
+                const id = document.getElementById('n-pid').value.trim();
+                const data = await api('GET', `/api/patients/${id}/notifications`);
+                show('res-notif', data);
+                renderNotifications(data.notifications || []);
+            } catch (e) { show('res-notif', e, true); }
+        }
+
+        async function markAsRead() {
+            try {
+                const id = document.getElementById('n-id').value.trim();
+                const data = await api('PUT', `/api/notifications/${id}/read`);
+                show('res-mark-read', data);
+            } catch (e) { show('res-mark-read', e, true); }
+        }
+
+        function renderNotifications(list) {
+            const tbody = document.getElementById('notifications-table');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="color:#475569">No notifications</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(n => `
+    <tr>
+      <td style="font-family:monospace;font-size:0.72rem">${n.id.slice(0, 8)}…</td>
+      <td><span class="badge ${n.type === 'appointment_created' ? 'created' : 'cancelled'}">${n.type}</span></td>
+      <td>${n.message}</td>
+      <td style="font-family:monospace;font-size:0.72rem">${n.appointment_id.slice(0, 8)}…</td>
+      <td><span class="badge ${n.read ? 'read' : 'scheduled'}">${n.read ? 'read' : 'unread'}</span></td>
+      <td>${n.created_at ? n.created_at.slice(0, 19).replace('T', ' ') : '—'}</td>
+      <td>
+        ${!n.read ? `<button class="secondary action-btn" onclick="quickMarkRead('${n.id}', '${document.getElementById('n-pid').value}')">Mark read</button>` : ''}
+      </td>
+    </tr>`).join('');
+        }
+
+        async function quickMarkRead(id, patientId) {
+            try {
+                await api('PUT', `/api/notifications/${id}/read`);
+                document.getElementById('n-pid').value = patientId;
+                getNotifications();
+            } catch (e) { console.error(e); }
+        }
+
+        // ── GraphQL ──────────────────────────────────────────────────────
+        const queries = {
+            getPatient: `query {
+  patient(id: "REPLACE_ID") {
+    firstName
+    lastName
+    email
+    appointments {
+      doctorName
+      appointmentDate
+      status
+    }
+    notifications {
+      message
+      read
+    }
+  }
+}`,
+            appointments: `query {
+  appointments(status: "scheduled") {
+    id
+    patientId
+    doctorName
+    appointmentDate
+    status
+  }
+}`,
+            createPatient: `mutation {
+  createPatient(
+    firstName: "Marie"
+    lastName: "Curie"
+    email: "marie.curie@test.com"
+    phone: "0600000001"
+  ) {
+    id
+    firstName
+    lastName
+  }
+}`,
+            cancelAppt: `mutation {
+  cancelAppointment(id: "REPLACE_ID") {
+    id
+    status
+  }
+}`
+        };
+
+        function setQuery(name) {
+            document.getElementById('gql-query').value = queries[name];
+        }
+
+        async function runGraphQL() {
+            const query = document.getElementById('gql-query').value.trim();
+            try {
+                const r = await fetch(`${API}/graphql`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+                const data = await r.json();
+                show('res-graphql', data, !!data.errors);
+            } catch (e) { show('res-graphql', e.message, true); }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package appointment;
+
+service AppointmentService {
+  rpc CreateAppointment (CreateAppointmentRequest) returns (AppointmentResponse);
+  rpc GetAppointment (GetAppointmentRequest) returns (AppointmentResponse);
+  rpc CancelAppointment (CancelAppointmentRequest) returns (AppointmentResponse);
+  rpc ListAppointmentsByPatient (ListAppointmentsByPatientRequest) returns (ListAppointmentsResponse);
+  rpc ListAllAppointments (ListAllAppointmentsRequest) returns (ListAppointmentsResponse);
+}
+
+message CreateAppointmentRequest {
+  string patient_id = 1;
+  string doctor_name = 2;
+  string appointment_date = 3;
+  string reason = 4;
+}
+
+message GetAppointmentRequest {
+  string id = 1;
+}
+
+message CancelAppointmentRequest {
+  string id = 1;
+}
+
+message ListAppointmentsByPatientRequest {
+  string patient_id = 1;
+}
+
+message ListAllAppointmentsRequest {
+  string status = 1;
+}
+
+message ListAppointmentsResponse {
+  repeated AppointmentResponse appointments = 1;
+}
+
+message AppointmentResponse {
+  string id = 1;
+  string patient_id = 2;
+  string doctor_name = 3;
+  string appointment_date = 4;
+  string reason = 5;
+  string status = 6;
+  string created_at = 7;
+}

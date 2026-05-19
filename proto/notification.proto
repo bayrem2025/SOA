@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package notification;
+
+service NotificationService {
+  rpc GetNotificationsByPatient (GetNotificationsRequest) returns (NotificationsResponse);
+  rpc MarkAsRead (MarkAsReadRequest) returns (NotificationResponse);
+}
+
+message GetNotificationsRequest {
+  string patient_id = 1;
+}
+
+message MarkAsReadRequest {
+  string id = 1;
+}
+
+message NotificationsResponse {
+  repeated NotificationResponse notifications = 1;
+}
+
+message NotificationResponse {
+  string id = 1;
+  string patient_id = 2;
+  string type = 3;
+  string message = 4;
+  string appointment_id = 5;
+  bool read = 6;
+  string created_at = 7;
+}
